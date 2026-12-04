@@ -32,6 +32,14 @@ Swagger UI est disponible à l’adresse http://127.0.0.1:8000/docs. Le point de
 | PATCH | `/tasks/{task_id}` | 200, modifie uniquement les champs envoyés |
 | DELETE | `/tasks/{task_id}` | 204, supprime une tâche |
 
+## Validation
+
+- Le titre est obligatoire à la création. Une fois les espaces de début et de fin retirés, il doit faire 1 à 200 caractères.
+- La description est facultative et limitée à 2 000 caractères. Un PATCH avec `"description": null` efface la description.
+- Le statut vaut `todo`, `in_progress` ou `done`. Sa valeur par défaut est `todo`.
+- Les valeurs nulles pour le titre et le statut et les champs inconnus sont refusés (422).
+- Un identifiant de chemin invalide renvoie 422. Un identifiant valide mais absent renvoie 404.
+
 ## Tests
 
 ```powershell
