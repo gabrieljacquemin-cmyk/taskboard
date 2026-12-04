@@ -1,8 +1,11 @@
-from fastapi import APIRouter, HTTPException, Response
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Path, Response
 
 from app.schemas import Task, TaskCreate, TaskUpdate
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
+TaskId = Annotated[int, Path(ge=1)]
 _tasks: dict[int, Task] = {}
 _next_id = 1
 
@@ -35,12 +38,12 @@ async def list_tasks() -> list[Task]:
 
 
 @router.get("/{task_id}", response_model=Task)
-async def get_task(task_id: int) -> Task:
+async def get_task(task_id: TaskId) -> Task:
     return _get_or_404(task_id)
 
 
 @router.patch("/{task_id}", response_model=Task)
-async def update_task(task_id: int, payload: TaskUpdate) -> Task:
+async def update_task(task_id: TaskId, payload: TaskUpdate) -> Task:
     task = _get_or_404(task_id)
     updated = task.model_copy(update=payload.model_dump(exclude_unset=True))
     _tasks[task_id] = updated
@@ -48,7 +51,7 @@ async def update_task(task_id: int, payload: TaskUpdate) -> Task:
 
 
 @router.delete("/{task_id}", status_code=204)
-async def delete_task(task_id: int) -> Response:
+async def delete_task(task_id: TaskId) -> Response:
     _get_or_404(task_id)
     del _tasks[task_id]
     return Response(status_code=204)
